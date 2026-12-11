@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """The Fridge at 3 A.M. -- entry program for make.fun.
 
-Draws one 1024x1024 PNG: inside a fridge at 3 a.m., the leftovers are
-holding a union meeting. A ketchup bottle chairs from a bottle-cap
-podium, gavel raised; takeout containers, a pickle jar, a pizza slice
-and a cheese wedge sit in a semicircle, and one tub holds up a tiny
-"3 DAYS" sign: they are voting on who gets eaten first. A wall clock
-reads 3:00.
+Draws one 1024x1024 PNG: inside a fridge at 3 a.m., the milk carton
+stands guard with a flashlight and catches a cheese wedge sneaking
+toward the cake, while the eggs sleep in their rack and one cracked
+egg peeks. A wall clock reads 3:00.
 
 Pure standard library (the sandbox is python:3.13-slim with no Pillow
 and no network): a small span-fill rasterizer draws the scene at 2x
@@ -241,6 +239,10 @@ def face(p, cx, cy, look=0, mood="worried", scale=1.0):
         p.line(cx - dx - 9 * scale, cy - 17 * scale, cx - dx + 8 * scale, cy - 10 * scale, 5.5 * scale, INK)
         p.line(cx + dx + 9 * scale, cy - 17 * scale, cx + dx - 8 * scale, cy - 10 * scale, 5.5 * scale, INK)
         p.line(cx - 12 * scale, cy + 15 * scale, cx + 12 * scale, cy + 15 * scale, 5 * scale, INK)
+    elif mood == "startled":
+        p.ring(cx - dx, cy, 8 * scale, 9 * scale, 3.5 * scale, INK)
+        p.ring(cx + dx, cy, 8 * scale, 9 * scale, 3.5 * scale, INK)
+        p.ell(cx, cy + 17 * scale, 7 * scale, 9 * scale, INK)
     elif mood == "cheer":
         p.ring(cx, cy + 4 * scale, 13 * scale, 11 * scale, 5 * scale, INK, a0=15, a1=165)
 
@@ -275,145 +277,87 @@ def draw():
     cv = Canvas(W * SS, W * SS)
     p = Pen(cv)
 
-    # dark kitchen around the fridge opening
-    cv.fill_all((17, 24, 33))
-    p.rrect(56, 44, 968, 984, 36, (30, 42, 54))
-    p.vgrad(76, 64, 948, 964, (214, 228, 219), (164, 186, 172))
+    # dark kitchen around the fridge opening; deeper night than the meeting
+    cv.fill_all((13, 19, 27))
+    p.rrect(56, 44, 968, 984, 36, (26, 37, 48))
+    p.vgrad(76, 64, 948, 964, (168, 190, 182), (120, 146, 138))
 
-    # fridge light: bulb + warm cone over the meeting
-    p.poly([(472, 118), (552, 118), (800, 700), (224, 700)], (255, 236, 170), a=0.20)
-    p.ell(512, 660, 330, 60, (255, 240, 190), a=0.25)
+    # fridge light, dimmer: the guard works by flashlight
+    p.poly([(484, 118), (540, 118), (660, 520), (364, 520)], (255, 236, 170), a=0.13)
     p.rect(492, 70, 532, 96, (90, 100, 110))
-    p.ell(512, 112, 30, 24, (255, 244, 190))
-    p.ell(512, 112, 46, 34, (255, 240, 170), a=0.35)
+    p.ell(512, 112, 28, 22, (255, 244, 190), a=0.85)
 
-    # top shelf in two segments (gap behind the chair), sleepy jars
-    p.rect(96, 268, 430, 282, (140, 158, 148))
-    p.rect(594, 268, 928, 282, (140, 158, 148))
-    for jx, jc in [(352, (150, 170, 160)), (820, (160, 150, 140)), (876, (145, 160, 150))]:
-        p.rrect(jx, 196, jx + 44, 268, 10, jc)
-        p.rect(jx + 4, 186, jx + 40, 198, (110, 120, 115))
-
-    # wall clock: 3:00, no words needed
+    # wall clock: 3:00
     p.ell(196, 168, 58, 58, WHITE)
     p.ring(196, 168, 58, 58, 8, INK)
     p.line(196, 168, 196, 128, 8, INK)
     p.line(196, 168, 232, 168, 8, INK)
     p.ell(196, 168, 7, 7, INK)
 
-    # main shelf the meeting sits on, and the fridge floor below
-    p.rect(96, 688, 928, 706, (228, 236, 230))
-    p.rect(96, 706, 928, 724, (128, 146, 136))
-    p.rect(96, 904, 928, 922, (228, 236, 230))
-    p.rect(96, 922, 928, 940, (128, 146, 136))
+    # shelves
+    p.rect(96, 688, 928, 706, (222, 231, 224))
+    p.rect(96, 706, 928, 724, (116, 134, 124))
+    p.rect(96, 904, 928, 922, (222, 231, 224))
+    p.rect(96, 922, 928, 940, (116, 134, 124))
+    p.rect(560, 330, 928, 344, (128, 146, 136))   # egg rack shelf, top right
 
-    # ---- podium: bottle cap on a box, center stage
-    p.ell(512, 700, 150, 16, (90, 110, 100), a=0.3)
-    p.rrect(428, 598, 596, 692, 10, (146, 104, 66))
-    p.rrect(446, 618, 578, 676, 8, (170, 126, 82))
-    p.rect(430, 562, 594, 602, (214, 168, 64))            # bottle cap
-    for rx in range(438, 592, 16):
-        p.line(rx, 566, rx, 598, 4, (176, 134, 44))
-    p.ell(512, 562, 82, 10, (232, 190, 92))
+    # eggs asleep in the rack; one is cracked and peeking
+    for ex in (640, 740, 840):
+        p.ell(ex, 292, 44, 52, (244, 238, 224))
+        p.line(ex - 22, 292, ex - 8, 292, 5, INK)
+        p.line(ex + 8, 292, ex + 22, 292, 5, INK)
+    p.poly([(796, 262), (812, 246), (824, 264), (838, 248), (852, 262), (884, 262),
+            (884, 300), (796, 300)], (244, 238, 224))          # cracked shell top
+    p.poly([(796, 262), (812, 246), (824, 264), (838, 248), (852, 262), (884, 262),
+            (884, 272), (796, 272)], (214, 204, 182))
+    p.ell(840, 282, 8, 10, INK)                                 # peeking eye
 
-    # ---- the chair: ketchup bottle, gavel raised
-    p.rrect(456, 318, 568, 564, 34, (206, 48, 44))
-    p.rrect(456, 318, 500, 564, 34, (228, 84, 72), a=0.55)   # highlight side
-    p.rrect(482, 272, 542, 330, 12, (206, 48, 44))            # neck
-    p.rrect(476, 238, 548, 276, 8, (250, 248, 240))           # cap
-    p.rrect(476, 394, 548, 512, 16, (250, 240, 214))          # label
-    face(p, 512, 440, look=0, mood="stern", scale=1.25)
-    # raised arm + gavel, clear of the shelf line
-    p.line(562, 372, 630, 296, 15, (206, 48, 44))
-    p.line(630, 296, 664, 256, 9, (146, 104, 66))
-    p.rrect(640, 220, 700, 254, 8, (120, 82, 48))
-    p.rect(640, 220, 652, 254, (96, 64, 36))
-    p.rect(688, 220, 700, 254, (96, 64, 36))
-    # gavel motion ticks: order, order
-    p.line(622, 206, 640, 222, 4, INK, a=0.5)
-    p.line(670, 196, 670, 214, 4, INK, a=0.5)
-    p.line(718, 206, 700, 222, 4, INK, a=0.5)
-    # resting arm on the cap
-    p.line(462, 390, 428, 470, 15, (206, 48, 44))
-    p.ell(426, 476, 12, 12, (206, 48, 44))
+    # the cake on the left shelf, one slice already gone
+    p.ell(232, 696, 120, 14, (90, 110, 100), a=0.3)
+    p.rrect(140, 596, 330, 692, 10, (250, 240, 228))
+    p.rrect(140, 596, 330, 640, 10, (244, 168, 188))
+    p.poly([(330, 596), (330, 692), (268, 692)], (236, 224, 202))   # cut face of the missing slice
+    p.line(330, 640, 290, 692, 5, (244, 168, 188))
+    p.ell(196, 580, 16, 14, (206, 48, 44))                          # cherry
+    p.line(196, 566, 206, 552, 4, (96, 140, 80))
+    face(p, 212, 662, look=1, mood="worried", scale=0.9)
+    for cx_, cy_ in [(356, 700), (392, 712), (428, 704)]:           # crumb trail
+        p.ell(cx_, cy_, 7, 5, (214, 170, 110))
 
-    # ---- back row of the semicircle (smaller, on the shelf)
-    # pickle jar, left, clear of the sign
-    p.ell(168, 696, 62, 10, (90, 110, 100), a=0.3)
-    p.rrect(124, 556, 212, 692, 14, (96, 150, 92))
-    p.rrect(132, 564, 204, 684, 12, (140, 190, 130), a=0.7)
-    p.rect(120, 540, 216, 558, (84, 96, 104))
-    p.ell(152, 628, 13, 24, (70, 120, 66))
-    p.ell(184, 644, 11, 20, (70, 120, 66))
-    face(p, 168, 596, look=1, mood="worried", scale=0.85)
+    # flashlight beam: from the guard's hand to the cheese on the floor
+    p.poly([(596, 560), (614, 580), (884, 884), (704, 920)], (255, 240, 180), a=0.30)
+    p.ell(792, 896, 150, 34, (255, 242, 190), a=0.30)
 
-    # milk carton watching from back right
-    p.ell(742, 696, 56, 10, (90, 110, 100), a=0.3)
-    p.poly([(706, 692), (706, 560), (742, 524), (778, 560), (778, 692)], (238, 242, 246))
-    p.poly([(706, 560), (742, 524), (778, 560)], (90, 140, 190))
-    p.rect(706, 618, 778, 652, (90, 140, 190))
-    face(p, 742, 588, look=-1, mood="worried", scale=0.85)
+    # ---- the guard: milk carton, badge on chest, flashlight raised
+    p.ell(470, 700, 110, 14, (90, 110, 100), a=0.3)
+    p.poly([(392, 692), (392, 420), (470, 352), (548, 420), (548, 692)], (240, 244, 248))
+    p.poly([(392, 420), (470, 352), (548, 420)], (90, 140, 190))
+    p.rect(392, 540, 548, 592, (90, 140, 190))
+    face(p, 470, 474, look=1, mood="stern", scale=1.3)
+    p.ell(470, 632, 17, 17, (246, 196, 80))                          # badge
+    p.ring(470, 632, 17, 17, 4, (190, 140, 40))
+    p.line(542, 500, 596, 552, 15, (240, 244, 248))                  # torch arm
+    p.poly([(584, 532), (616, 560), (596, 584), (566, 556)], (70, 80, 92))  # flashlight
+    p.ell(604, 570, 9, 9, (255, 246, 200))
+    p.line(398, 510, 360, 586, 15, (240, 244, 248))                  # other arm, halt!
+    p.ell(356, 592, 13, 13, (240, 244, 248))
 
-    # yogurt cup, far right, sleepy
-    p.ell(861, 696, 56, 10, (90, 110, 100), a=0.3)
-    p.poly([(818, 692), (830, 606), (892, 606), (904, 692)], (244, 178, 196))
-    p.rect(824, 590, 898, 610, (226, 110, 150))
-    face(p, 861, 644, look=-1, mood="sleepy", scale=0.9)
+    # ---- caught in the beam: cheese wedge, hands up, fork dropped
+    p.ell(792, 912, 130, 12, (70, 90, 80), a=0.3)
+    p.poly([(700, 904), (884, 904), (884, 764)], (246, 196, 80))
+    p.ell(772, 884, 14, 10, (226, 168, 52))
+    p.ell(858, 806, 10, 8, (226, 168, 52))
+    face(p, 815, 845, look=-1, mood="startled", scale=1.0)
+    p.line(764, 862, 732, 802, 11, (246, 196, 80))                   # hands up
+    p.line(872, 832, 890, 772, 11, (246, 196, 80))
+    p.line(700, 916, 664, 916, 6, (150, 160, 170))                   # dropped fork
+    p.line(664, 916, 652, 908, 4, (150, 160, 170))
+    p.line(664, 916, 652, 924, 4, (150, 160, 170))
 
-    # ---- the sign: held high by the front-left tub
-    p.line(324, 756, 348, 616, 8, (120, 90, 60))              # stick
-    p.rrect(210, 500, 470, 616, 10, WHITE)
-    p.rect(210, 500, 470, 508, INK)
-    p.rect(210, 608, 470, 616, INK)
-    p.rect(210, 500, 218, 616, INK)
-    p.rect(462, 500, 470, 616, INK)
-    text(p, "3 DAYS", 340, 558, 6.8, INK)
-
-    # ---- front row (bigger, on the fridge floor)
-    for sx, sr in [(180, 84), (315, 120), (513, 110), (760, 130)]:
-        p.ell(sx, 910, sr, 12, (70, 90, 80), a=0.3)
-
-    # pizza slice attendee, far left front: tip down, crust on top
-    p.poly([(112, 764), (248, 764), (180, 904)], (246, 205, 120))
-    p.poly([(110, 752), (250, 752), (242, 780), (118, 780)], (214, 150, 80))
-    p.ell(148, 834, 12, 12, (190, 60, 50))
-    p.ell(210, 844, 11, 11, (190, 60, 50))
-    face(p, 180, 798, look=1, mood="worried", scale=0.75)
-
-    # the sign-holder: round tub, front left
-    p.poly([(222, 904), (238, 752), (392, 752), (408, 904)], (168, 200, 220))
-    p.ell(315, 752, 84, 20, (200, 224, 238))
-    p.ell(315, 752, 84, 20, (140, 176, 200), a=0.35)
-    p.line(362, 792, 348, 700, 13, (168, 200, 220))           # arm up to the stick
-    face(p, 315, 816, look=1, mood="stern", scale=1.15)
-
-    # center front: takeout carton raising noodles to vote
-    p.poly([(452, 904), (470, 764), (556, 764), (574, 904)], WHITE)
-    p.rect(470, 764, 556, 782, (206, 48, 44))
-    p.poly([(496, 904), (513, 826), (530, 904)], (206, 48, 44))
-    p.ring(513, 766, 50, 28, 5, (120, 130, 140), a0=180, a1=360)  # wire handle
-    p.line(566, 802, 612, 716, 11, WHITE)                      # raised arm
-    for nx, ph in [(604, 0), (616, 6), (628, 0)]:              # noodle strands
-        pts = [(nx, 706), (nx - 5, 724 + ph), (nx + 4, 740 + ph), (nx - 3, 756 + ph)]
-        for i in range(len(pts) - 1):
-            p.line(*pts[i], *pts[i + 1], 5, (240, 205, 120))
-    face(p, 513, 802, look=0, mood="cheer", scale=1.1)
-
-    # front right: cheese wedge taking minutes
-    p.poly([(656, 904), (846, 904), (846, 768)], (246, 196, 80))
-    p.ell(800, 852, 18, 13, (226, 168, 52))
-    p.ell(810, 798, 11, 8, (226, 168, 52))
-    face(p, 762, 812, look=-1, mood="worried", scale=1.05)
-    p.rrect(688, 848, 786, 908, 6, WHITE)                      # notebook
-    p.line(700, 868, 774, 868, 4, (150, 160, 170))
-    p.line(700, 882, 758, 882, 4, (150, 160, 170))
-    p.line(778, 858, 806, 828, 9, (240, 205, 120))             # pencil
-    p.line(806, 828, 814, 818, 5, INK)
-
-    # cold sparkles in the light cone
-    for sx, sy, sr in [(300, 330, 9), (724, 380, 8), (660, 210, 7)]:
-        p.line(sx - sr, sy, sx + sr, sy, 3, WHITE, a=0.55)
-        p.line(sx, sy - sr, sx, sy + sr, 3, WHITE, a=0.55)
+    # cold sparkles
+    for sx, sy, sr in [(300, 330, 9), (724, 460, 8)]:
+        p.line(sx - sr, sy, sx + sr, sy, 3, WHITE, a=0.5)
+        p.line(sx, sy - sr, sx, sy + sr, 3, WHITE, a=0.5)
 
     return cv.downsample(SS)
 
